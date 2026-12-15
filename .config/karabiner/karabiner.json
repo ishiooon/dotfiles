@@ -9834,6 +9834,64 @@
                         "manipulators": [
                             {
                                 "type": "basic",
+                                "description": "Commandを保持中も論理Zは短押しでZ、長押しでControl。続けて別のキーを押す場合もControlを間に合わせる",
+                                "from": {
+                                    "key_code": "left_control",
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "left_control",
+                                        "lazy": true
+                                    }
+                                ],
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "z"
+                                    }
+                                ],
+                                "to_if_held_down": [
+                                    {
+                                        "key_code": "left_control"
+                                    }
+                                ],
+                                "parameters": {
+                                    "basic.to_if_alone_timeout_milliseconds": 200,
+                                    "basic.to_if_held_down_threshold_milliseconds": 200
+                                },
+                                "conditions": [
+                                    {
+                                        "type": "device_if",
+                                        "identifiers": [
+                                            {
+                                                "is_keyboard": true,
+                                                "is_built_in_keyboard": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "device_unless",
+                                        "identifiers": [
+                                            {
+                                                "vendor_id": 65261,
+                                                "product_id": 48301,
+                                                "is_keyboard": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "variable_if",
+                                        "name": "eisuu_cmd",
+                                        "value": true
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
                                 "from": {
                                     "key_code": "left_control",
                                     "modifiers": {
@@ -16425,6 +16483,59 @@
                     {
                         "description": "外付けキーボード（従来配列） z hold=Control（Toraboと同じ）。単押しは z",
                         "manipulators": [
+                            {
+                                "type": "basic",
+                                "description": "Commandを保持中も論理Zは短押しでZ、長押しでControl。続けて別のキーを押す場合もControlを間に合わせる",
+                                "from": {
+                                    "key_code": "z",
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "left_control",
+                                        "lazy": true
+                                    }
+                                ],
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "z"
+                                    }
+                                ],
+                                "to_if_held_down": [
+                                    {
+                                        "key_code": "left_control"
+                                    }
+                                ],
+                                "parameters": {
+                                    "basic.to_if_alone_timeout_milliseconds": 200,
+                                    "basic.to_if_held_down_threshold_milliseconds": 200
+                                },
+                                "conditions": [
+                                    {
+                                        "type": "device_unless",
+                                        "identifiers": [
+                                            {
+                                                "vendor_id": 65261,
+                                                "product_id": 48301,
+                                                "is_keyboard": true
+                                            },
+                                            {
+                                                "is_keyboard": true,
+                                                "is_built_in_keyboard": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "variable_if",
+                                        "name": "external_eisuu_cmd",
+                                        "value": true
+                                    }
+                                ]
+                            },
                             {
                                 "type": "basic",
                                 "from": {

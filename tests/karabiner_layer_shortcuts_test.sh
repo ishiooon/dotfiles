@@ -56,6 +56,7 @@ def main():
     verify_yen(manipulators)
     verify_device_scope(manipulators)
     verify_command_layer(manipulators)
+    verify_command_z(manipulators)
     verify_control_tab(manipulators)
     verify_control_layers(manipulators)
     verify_repeated_actions(manipulators)
@@ -166,6 +167,42 @@ def verify_command_layer(manipulators):
         for key in (arrow, tab):
             after = first_match(manipulators, (key,), device, variables=active)
             assert after == first_match(manipulators, (key,), device)
+
+
+def verify_command_z(manipulators):
+    # Commandを保持したまま、論理Zの短押しと長押しを使い分けられる。
+    for device, command, z_key, expected in (
+        (BUILT_IN, "japanese_eisuu", "left_control", "left_command"),
+        (BUILT_IN, "right_command", "left_control", "right_command"),
+        (EXTERNAL, "japanese_eisuu", "z", "left_command"),
+    ):
+        hold = first_match(manipulators, (command,), device)
+        assert key_codes(hold) == [expected]
+        assert hold["to_if_alone"] == [{"key_code": "return_or_enter"}]
+        active = variable_values(hold)
+        for modifiers in ((), (expected,), (expected, "left_shift"), ("right_shift",)):
+            action = first_match(manipulators, (z_key,), device, modifiers, active)
+            assert action.get("to_if_alone") == [{"key_code": "z"}], (device, command, modifiers)
+            # 別のキーをすぐ押した場合もControlが間に合い、Zの短押しにはControlが付かない。
+            assert key_events(action) == [{"key_code": "left_control", "lazy": True}]
+            # 200ms押し続けた場合は、ほかのキーを押さなくてもControlが有効になる。
+            assert action["to_if_held_down"] == [{"key_code": "left_control"}]
+            assert action["parameters"]["basic.to_if_alone_timeout_milliseconds"] == 200
+            assert action["parameters"]["basic.to_if_held_down_threshold_milliseconds"] == 200
+            # 保持中のCommandとShiftを引き継ぎ、Zを離したときはControlだけを解除する。
+            assert not action["from"]["modifiers"].get("mandatory")
+            assert release_key(action, active) == [("up", "left_control")]
+            assert active == variable_values(hold)
+        release_key(hold, active)
+        control = first_match(manipulators, (z_key,), device, variables=active)
+        assert key_codes(control) == ["left_control"]
+        assert control["to_if_alone"] == [{"key_code": "z"}]
+
+    # 外付けの通常のCommandとToraboのZは、それぞれ元のキー入力として通過する。
+    assert not first_match(manipulators, ("z",), EXTERNAL, ("right_command",))
+    active = {"eisuu_cmd": True, "external_eisuu_cmd": True}
+    assert not first_match(manipulators, ("z",), TORABO, variables=active)
+    assert not first_match(manipulators, ("left_control",), TORABO, variables=active)
 
 
 def verify_control_tab(manipulators):
